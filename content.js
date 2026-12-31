@@ -172,9 +172,11 @@ window.FARM = {
       gift: { id: "jar", name: "Jar of Glow", line: "Take this jar of glowing pond water. It will light your way home. Please don't drink it!", about: "From Cyan. It lights your way after dark." } },
   },
 
+  // What Iris is looking for: shown on the notice board, the mailbox and the résumé page
+  hire: "I graduate in May 2027 and I'm open to full-time roles in HEOR and real-world evidence, biotech, pharma, consulting, and healthcare investing. If my work sounds useful to your team, I'd love\u00a0to\u00a0chat.",
+
   board: { title: "Hi, I'm Iris", lead: "I'm a Master's student in Epidemiology at Harvard T.H. Chan School of Public Health.",
     points: ["My work bridges experimental biology and quantitative methods: GWAS pipelines, multi-omics and risk prediction.",
-             "I'm exploring HEOR and real-world evidence, biotech, pharma, consulting and healthcare investing.",
              "I also dance. A lot. The stage is up the road to the east."] },
 
   house: { title: "Two Diplomas on the Wall", schools: [
