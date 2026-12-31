@@ -19,7 +19,7 @@ const Sound = (() => {
     autumn: { bpm: 92, bar: 6, wave: 'triangle', // a small waltz in a minor key
       lead: [76,0,0,72,0,74, 71,0,0,67,0,0, 69,0,72,77,0,76, 71,0,0,68,0,71, 72,0,76,81,0,79, 77,0,0,74,0,77, 76,0,74,71,0,68, 69,0,0,0,0,0],
       chords: [[45,60,64,69],[43,59,62,67],[41,57,60,65],[40,56,59,64],[45,60,64,69],[38,57,62,65],[40,56,59,64],[45,60,64,69]] },
-    winter: { bpm: 68, bar: 8, wave: 'sine', bells: true, // slow music box
+    winter: { gain: 1.7, bpm: 68, bar: 8, wave: 'sine', bells: true, // slow music box
       lead: [83,0,0,79, 0,0,76,0, 79,0,0,0, 84,0,83,0, 83,0,0,0, 0,0,74,0, 78,0,0,81, 0,0,0,0,
              83,0,0,88, 0,0,86,0, 84,0,83,0, 79,0,0,0, 81,0,0,84, 0,0,83,0, 81,0,0,78, 0,0,0,0],
       chords: [[40,59,64,67],[36,60,64,67],[43,59,62,67],[38,57,62,66],[40,59,64,67],[36,60,64,67],[45,60,64,69],[38,57,62,66]] },
@@ -45,7 +45,7 @@ const Sound = (() => {
       chords: [[33,57,60,64],[33,57,60,64],[38,57,62,65],[40,56,59,64]] },
   };
   function init() {
-    if (ctx) { ctx.resume(); return; }
+    if (ctx) { wake(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); master = ctx.createGain(); master.connect(ctx.destination);
     musicBus = ctx.createGain(); musicBus.gain.value = .5;
@@ -54,6 +54,21 @@ const Sound = (() => {
     musicBus.connect(lp); lp.connect(master); lp.connect(dl); dl.connect(fb); fb.connect(dl); fb.connect(master);
     sfxBus = ctx.createGain(); sfxBus.gain.value = .55; sfxBus.connect(master); apply();
   }
+  // Phones can cut the sound off (a call, a video in another tab) and leave it dead even after resume().
+  // Watch the audio clock: if it stands still while the page is open, the next touch builds a new player.
+  let seenT = -1, movedAt = 0, stuck = false;
+  const wake = () => { if (ctx.state !== 'running') ctx.resume()?.catch(() => {}); };
+  setInterval(() => {
+    const n = performance.now(); if (!ctx || document.hidden) { movedAt = n; return; }
+    if (ctx.currentTime !== seenT) { seenT = ctx.currentTime; movedAt = n; stuck = false; } else if (n - movedAt > 900) { stuck = true; wake(); }
+  }, 300);
+  function touch() {
+    if (!ctx) return; if (!stuck) return wake();
+    const m = mode, old = ctx; stop(); ctx = null; stuck = false; seenT = -1; movedAt = performance.now(); try { old.close()?.catch(() => {}); } catch {}
+    init(); if (m) play(m);
+  }
+  for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, touch, true); // Safari only allows sound from these
+  for (const e of ['pageshow', 'focus']) addEventListener(e, () => { if (ctx && !document.hidden) wake(); });
   function apply() { if (master) master.gain.value = on ? vol : 0; if (el) { el.volume = vol; el.muted = !on; } }
   function note(f, t, d, type, g, bus) {
     const o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
@@ -142,9 +157,9 @@ const Sound = (() => {
       el.onerror = fallback; el.play().catch(fallback);
     } else synth();
   }
-  function synth() { step = 0; nextT = ctx.currentTime + .08; t0 = nextT; clearInterval(timer); timer = setInterval(tick, 60); tick(); }
+  function synth() { musicBus.gain.value = .5 * (TUNES[tune(mode)]?.gain || 1); step = 0; nextT = ctx.currentTime + .08; t0 = nextT; clearInterval(timer); timer = setInterval(tick, 60); tick(); }
   function stop() { clearInterval(timer); timer = null; if (el) { el.pause(); el = null; } mode = null; }
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? (ctx.suspend(), el?.pause()) : (ctx.resume(), el?.play().catch(() => {})); });
+  document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? (ctx.suspend(), el?.pause()) : (wake(), el?.play().catch(() => {})); });
   const sfx = {
     meow: () => { // one short "mi-aow": a gliding voice through a mouth that opens and closes
       const t = ctx.currentTime + .02, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), a = ctx.createGain(); o.type = 'sawtooth';
