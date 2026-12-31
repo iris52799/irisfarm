@@ -6,7 +6,7 @@
 <meta name="description" content="A cozy pixel farming game that is also Iris Chen's personal website. Walk around, meet the neighbors, and see her work in epidemiology.">
 <meta property="og:title" content="Iris's Farm"><meta property="og:description" content="A cozy pixel farming game that is also Iris Chen's personal website. Walk around, meet the neighbors, and see her work in epidemiology."><meta property="og:type" content="website"><meta property="og:url" content="https://iris52799.github.io/irisfarm/"><meta property="og:image" content="https://iris52799.github.io/irisfarm/preview.png">
 <link rel="icon" type="image/png" href="icon.png">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@700&family=VT323&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -14,13 +14,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#74ba5b;color:var(--plum);font:400 22px/1.2 "VT323",ui-monospace,Menlo,monospace}
 canvas{image-rendering:pixelated}
-#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#view{position:absolute;top:0;left:0;touch-action:none;display:block}
 button,.btn{font:inherit;color:var(--plum);cursor:pointer;min-height:44px;padding:6px 14px;border:3px solid var(--plum);background:var(--paper);box-shadow:inset 0 -4px 0 var(--paper2),0 3px 0 #3a214055;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:4px}
 button:hover,.btn:hover{background:#fff}button:active,.btn:active{transform:translateY(2px)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px var(--purple)}
 .main{background:var(--pink);color:#fff;box-shadow:inset 0 -4px 0 #a92a60,0 3px 0 #3a214055}.main:hover{background:#c23371}
 .wood{border:6px solid var(--wood);border-radius:4px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--wood2),0 0 0 4px var(--plum),0 9px 0 #3a214055}
-#hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:2}
+#hud{position:fixed;inset:12px calc(12px + env(safe-area-inset-right)) auto calc(12px + env(safe-area-inset-left));display:flex;justify-content:space-between;gap:8px;pointer-events:none;z-index:2}
 #hud>*{pointer-events:auto}#tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #clock{display:flex;align-items:center;gap:8px;padding:4px 12px;height:44px;border:3px solid var(--plum);background:var(--paper);border-radius:4px;white-space:nowrap}
 #sun{width:16px;height:16px;border-radius:50%;background:#ffb52e;box-shadow:0 0 0 3px #ffe08a}#sun.moon{background:#cfc4f5;box-shadow:inset -5px 0 0 #7a62b8}
@@ -30,7 +30,7 @@ button:hover,.btn:hover{background:#fff}button:active,.btn:active{transform:tran
 #talk canvas{width:88px;height:88px;background:#cfeaa9;border:3px solid var(--plum);border-radius:4px;grid-row:1/4;object-fit:contain;padding:4px}
 #talk b{font-size:25px;color:var(--pink);line-height:1.1}#talk small{font-size:18px;display:block;color:#755a7a}
 #talk p{margin:4px 0 0;min-height:3em;font-size:23px;overflow-wrap:anywhere}#next{grid-column:2;justify-self:end}
-#veil{position:fixed;inset:0;background:#3a214077;display:grid;place-items:center;padding:16px;z-index:4;overflow:auto}
+#veil{position:fixed;inset:0;background:#3a214077;box-shadow:0 300px #3a214077;display:grid;place-items:center;padding:16px;z-index:4;overflow:auto}
 #card{width:min(660px,100%);max-height:calc(100dvh - 36px);overflow:auto;padding:28px 30px 24px;position:relative}
 #card h2{font-size:clamp(32px,5vw,42px);line-height:1.08;margin:0 48px 6px 0;font-weight:600;text-wrap:balance}#card h2,#talk b{font-weight:400}#card h3{margin:0;font-size:24px;line-height:1.2}
 #card p{margin:0 0 12px}#card .sub{color:#755a7a;font-size:19px}#card .lead{font-size:25px;line-height:1.3}
