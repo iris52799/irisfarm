@@ -40,6 +40,7 @@ SOILS.forEach(b => block(...b));
   const tree = (x, y, i) => put(leafy(i % 5)(0), x + .5, y + 1, { tree: leafy(i % 5) });
   for (let x = 0; x < W; x += 2) { tree(x, 1 + (x % 4 ? .5 : 0), r() * 5 | 0); tree(x + .6, 34.4 + (x % 4 ? .4 : 0), r() * 5 | 0); }
   for (let y = 3; y < H - 1; y += 2) { const o = y % 4 === 1 ? .9 : 0; tree(o - .3, y, r() * 5 | 0); tree(W - .7 - o, y + .5, r() * 5 | 0); }
+  for (let y = 0; y < 10; y++) for (let x = 0; x < W + 1; x += 2) tree(x + (y % 2 ? .6 : -.4), 36 + y * 1.6, (x * 3 + y * 7) % 5); // woods past the edge, seen under a phone browser's bar
   for (const [x, y, k] of [[3, 5, 0], [22, 5, 0], [29, 5, 3], [45, 7, 1], [45, 15, 0], [36, 15, 4], [32, 15, 1], [31, 21, 0], [3, 16, 2], [4, 21, 0], [19, 26, 1], [14, 26, 4], [26, 33, 0], [33, 32, 3], [40, 32, 1], [45, 27, 4], [45, 20, 2], [17, 33, 1], [4, 32, 3], [11, 33, 0]]) { tree(x, y, k); block(x, y); }
   for (let i = 0; i < 90; i++) { // iris drifts
     const c = [[29, 18], [25, 26], [34, 14], [5, 24], [24, 18]][i % 5], x = c[0] + (r() - .5) * 4.6, y = c[1] + (r() - .5) * 2;
@@ -493,17 +494,18 @@ function update(dt) {
 }
 
 // ═══ Draw ═══════════════════════════════════════════════════════════════════
-let zoom = 3, vw = 0, vh = 0; const cam = { x: 0, y: 0 }, dark = Art.mk(1, 1), dk = dark.getContext('2d');
-function size() { const w = innerWidth, h = innerHeight; zoom = Math.max(2, Math.min(6, Math.round(Math.sqrt(w * h) / 290))); vw = Math.ceil(w / zoom); vh = Math.ceil(h / zoom); view.width = dark.width = vw; view.height = dark.height = vh; view.style.width = vw * zoom + 'px'; view.style.height = vh * zoom + 'px'; cx.imageSmoothingEnabled = false; }
-addEventListener('resize', size); size();
+let zoom = 3, vw = 0, vh = 0, vv = 0, page = ''; /* vv: the part of vh above the browser's own bar */ const cam = { x: 0, y: 0 }, dark = Art.mk(1, 1), dk = dark.getContext('2d');
+// Safari on iPhone floats its bar over the page, so on phones the picture runs to the bottom of the screen.
+function size() { const w = innerWidth, h = innerHeight, full = navigator.maxTouchPoints ? Math.max(h, w > h ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height)) : h; zoom = Math.max(2, Math.min(6, Math.round(Math.sqrt(w * h) / 290))); vw = Math.ceil(w / zoom); vh = Math.ceil(full / zoom); vv = Math.ceil(h / zoom); view.width = dark.width = vw; view.height = dark.height = vh; view.style.width = vw * zoom + 'px'; view.style.height = vh * zoom + 'px'; cx.imageSmoothingEnabled = false; }
+addEventListener('resize', size); addEventListener('pageshow', size); addEventListener('scroll', () => scrollTo(0, 0)); size();
 const SKY = [[0, 28, 20, 74, .62], [5, 34, 26, 84, .58], [6.5, 255, 150, 130, .22], [8, 255, 240, 210, 0], [16, 255, 230, 180, 0], [18, 255, 140, 80, .22], [19.5, 120, 60, 130, .4], [21, 28, 20, 74, .6], [24, 28, 20, 74, .62]];
 function sky(h) { const i = SKY.findIndex(s => s[0] > h), a = SKY[i - 1], b = SKY[i], k = (h - a[0]) / (b[0] - a[0]); return a.map((v, j) => v + (b[j] - v) * k).slice(1); }
 const shadow = (x, y, r) => { cx.fillStyle = 'rgba(40,24,60,.24)'; cx.fillRect(x - r, y - 1, r * 2, 2); cx.fillRect(x - r + 2, y - 2, r * 2 - 4, 4); };
 function draw() {
   if (home) outlook();
-  const mx = W * T - vw, my = H * T - vh, tx = me.x, ty = me.y - (playing ? (busy === 'talk' ? -vh * .2 : 14) : vh * .2); // the title screen leaves room above Iris
-  cam.x = Math.round(mx < 0 ? mx / 2 : Math.max(0, Math.min(mx, tx - vw / 2))); cam.y = Math.round(my < 0 ? my / 2 : Math.max(0, Math.min(my, ty - vh / 2)));
-  cx.fillStyle = home ? '#2d1b38' : '#2f7350'; cx.fillRect(0, 0, vw, vh); cx.save(); cx.translate(-cam.x, -cam.y); cx.drawImage(ground, 0, 0);
+  const mx = W * T - vw, my = H * T - vv, tx = me.x, ty = me.y - (playing ? (busy === 'talk' ? -vv * .2 : 14) : vv * .2); // the title screen leaves room above Iris
+  cam.x = Math.round(mx < 0 ? mx / 2 : Math.max(0, Math.min(mx, tx - vw / 2))); cam.y = Math.round(my < 0 ? my / 2 : Math.max(0, Math.min(my, ty - vv / 2)));
+  const back = home ? '#2d1b38' : ['#74ba5b', '#58a54b', '#b5a24a', '#e0eaf7'][season]; if (back !== page) document.documentElement.style.background = document.body.style.background = page = back; cx.fillStyle = back; cx.fillRect(0, 0, vw, vh); cx.save(); cx.translate(-cam.x, -cam.y); cx.drawImage(ground, 0, 0);
   const on = (x, y, r) => x > cam.x - r && x < cam.x + vw + r && y > cam.y - 10 && y < cam.y + vh + r;
   // pond: moving glints, glowing algae, lily pads
   if (!home) for (let i = 0; i < 34; i++) { const a = i * 2.4, d = Math.sqrt((i + .5) / 34) * .78, x = POND[0] * T + Math.cos(a) * d * POND[2] * T + Math.sin(now * .7 + i) * 3, y = POND[1] * T + Math.sin(a) * d * POND[3] * T; if (x < 31.6 * T && y > 23 * T && y < 27 * T) continue; cx.fillStyle = season === 3 ? '#fff' : i % 3 ? '#a8e6f2' : '#7ff0b8'; cx.globalAlpha = .4 + .4 * Math.sin(now * 1.6 + i * 1.7); cx.fillRect(x | 0, y | 0, i % 3 ? 7 : 3, i % 3 ? 1 : 2); } cx.globalAlpha = 1;
