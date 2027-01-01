@@ -89,7 +89,7 @@ window.FARM = {
   //   frog = finish the rap
   // In a line, "me" is Iris, "npc" is the animal, any other name is a guest speaker.
   // Everything Iris says about work comes from the résumé or the earlier website.
-  // Finishing gives Iris a keepsake for the shelf at home. The code is in neighbours.js.
+  // Finishing gives Iris a keepsake for the shelf at home. The code is in neighbors.js.
   neighbours: {
     owl: { name: "Professor Hoot", lab: "Liang Lab, Harvard Chan · Multi-omics and genomics · Oct 2025 – present",
       day: { line: "Zzz... too many variants... zzz...", ask: "The professor is asleep. It is daytime.",
@@ -287,13 +287,13 @@ window.FARM = {
   // The photo album at home. Add as many as you like: put the file in the photos folder
   // and add a line here.
   photos: [
-    { src: "photos/graduation.jpg", alt: "Graduating from the University of Wisconsin–Madison" },
-    { src: "photos/analysis-group.jpg", alt: "Summer internship at Analysis Group" },
-    { src: "photos/dance-2486.jpg", alt: "Iris performing Chinese-style choreography on stage" },
-    { src: "photos/dance-4385.jpg", alt: "The History, a Chinese-style lyrical piece led by Iris" },
-    { src: "photos/dance-4386.jpg", alt: "Group piece at the 2025 Dancas Showcase, led by Iris and other board members" },
-    { src: "photos/dance-4392.jpg", alt: "On stage at the 2023 Dancas Showcase" },
-    { src: "photos/dance-4394.jpg", alt: "On stage at the 2023 Dancas Showcase" } ],
+    { src: "images/photos/graduation.jpg", alt: "Graduating from the University of Wisconsin–Madison" },
+    { src: "images/photos/analysis-group.jpg", alt: "Summer internship at Analysis Group" },
+    { src: "images/photos/dance-2486.jpg", alt: "Iris performing Chinese-style choreography on stage" },
+    { src: "images/photos/dance-4385.jpg", alt: "The History, a Chinese-style lyrical piece led by Iris" },
+    { src: "images/photos/dance-4386.jpg", alt: "Group piece at the 2025 Dancas Showcase, led by Iris and other board members" },
+    { src: "images/photos/dance-4392.jpg", alt: "On stage at the 2023 Dancas Showcase" },
+    { src: "images/photos/dance-4394.jpg", alt: "On stage at the 2023 Dancas Showcase" } ],
 
   shed: { title: "What's in the Tool Shed", tools: [
     { icon: "can",  name: "Evidence and Outcomes", items: "Real-world evidence, study design, evidence synthesis, meta-analysis, linear mixed models, budget impact modeling, causal inference" },
