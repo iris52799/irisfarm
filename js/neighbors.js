@@ -1,4 +1,4 @@
-// The five neighbours. Each one is its own small scene; the words are in content.js.
+// The five neighbors. Each one is its own small scene; the words are in content.js.
 // game.js calls Neighbours(kit) and gets back { chat }.
 const Neighbours = kit => {
   const { F, $, esc, calm, card, talk, choose, hush, wipe, shut } = kit, N = F.neighbours, wait = ms => new Promise(r => setTimeout(r, ms));
