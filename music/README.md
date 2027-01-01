@@ -1,4 +1,4 @@
-Put your own tracks here (MP3 or WAV), then name them at the top of content.js:
+Put your own tracks here (MP3 or WAV), then name them at the top of js/content.js:
 
     spring: "music/spring.mp3"
     silk:   "music/silk.mp3"   (dance styles: choreo, jazz, silk, swag, heels)
